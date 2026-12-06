@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { set_timezone } from '@/test/timezone'
 
-import { long_date } from './long_date'
+import { export_time, long_date } from './long_date'
 
 let restore: (() => void) | undefined
 afterEach(() => {
@@ -39,4 +39,17 @@ describe('long_date', () => {
       expect(long_date('2026-01-01')).toBe('1 January 2026')
     },
   )
+})
+
+describe('export_time', () => {
+  it('prints the local date and a 12-hour clock', () => {
+    expect(export_time(new Date(2026, 11, 7, 15, 42))).toBe('7 December 2026, 3:42 PM')
+    expect(export_time(new Date(2026, 0, 1, 0, 5))).toBe('1 January 2026, 12:05 AM')
+  })
+
+  it('uses the local calendar day, not UTC, just after midnight in Manila', () => {
+    restore = set_timezone('Asia/Manila')
+    // 16:30 UTC on the 6th is 00:30 on the 7th in Manila.
+    expect(export_time(new Date(Date.UTC(2026, 11, 6, 16, 30)))).toBe('7 December 2026, 12:30 AM')
+  })
 })

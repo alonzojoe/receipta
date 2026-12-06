@@ -48,6 +48,10 @@ export function FirstTop({ view }: { view: ReceiptView }) {
           <dt>{receipt_labels.date}</dt>
           <dd>{view.date}</dd>
         </div>
+        <div className="receipt-meta-row">
+          <dt>{receipt_labels.exported}</dt>
+          <dd>{view.exported_at}</dd>
+        </div>
       </dl>
 
       <div className="receipt-parties">

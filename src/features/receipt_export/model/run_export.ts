@@ -2,6 +2,7 @@ import { createElement, type ReactElement } from 'react'
 
 import {
   build_export_filename,
+  export_time,
   page_height,
   page_usable_height,
   page_width,
@@ -120,6 +121,7 @@ async function export_image(
   env: ExportEnv,
   scope: Scope,
   alive: () => void,
+  now: Date,
 ): Promise<ExportOutcome> {
   const document_node = scope.mount(env, createElement(ReceiptDocument, { view }))
   const failures = await env.wait(document_node.node)
@@ -153,7 +155,7 @@ async function export_image(
   alive()
   canvas.release()
 
-  const filename = build_export_filename(view.recipient, 'png', new Date())
+  const filename = build_export_filename(view.recipient, 'png', now)
   ports.save(blob, filename)
   return { filename, warnings: logo_warnings(failures, view) }
 }
@@ -164,6 +166,7 @@ async function export_pdf(
   env: ExportEnv,
   scope: Scope,
   alive: () => void,
+  now: Date,
 ): Promise<ExportOutcome> {
   // 1. Measure the document and the units that exist only on later pages, then free it
   //    before any large canvas is allocated.
@@ -230,7 +233,7 @@ async function export_pdf(
   const problem = blob_problem(pdf)
   if (problem) fail(problem)
 
-  const filename = build_export_filename(view.recipient, 'pdf', new Date())
+  const filename = build_export_filename(view.recipient, 'pdf', now)
   ports.save(pdf, filename)
   return { filename, warnings: [...warnings] }
 }
@@ -256,7 +259,12 @@ export async function run_export(
     if (!live) fail({ kind: 'timed_out' })
   }
 
-  const work = (kind === 'pdf' ? export_pdf : export_image)(view, ports, env, scope, alive).finally(() => scope.free())
+  // One clock read per export: the receipt's Exported line and the filename say the same time.
+  const now = new Date()
+  const stamped: ReceiptView = { ...view, exported_at: export_time(now) }
+  const work = (kind === 'pdf' ? export_pdf : export_image)(stamped, ports, env, scope, alive, now).finally(() =>
+    scope.free(),
+  )
 
   let timer: ReturnType<typeof setTimeout> | undefined
   const timeout = new Promise<never>((_, reject) => {
