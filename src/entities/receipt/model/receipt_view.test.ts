@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { format_centavos } from '@/shared/lib/format_currency'
 
 import type { ItemInput, ReceiptInput } from './receipt_input'
-import { build_receipt_view, receipt_labels, receipt_statement, type ReceiptView } from './receipt_view'
+import { build_receipt_view, pending_export, receipt_labels, receipt_statement, type ReceiptView } from './receipt_view'
 import { summarise_receipt } from './receipt_totals'
 
 function item(name: string, quantity: string, price: string, image: string | null = null): ItemInput {
@@ -42,6 +42,7 @@ describe('build_receipt_view: content in display order', () => {
     expect(Object.keys(build_receipt_view(receipt()))).toEqual([
       'receipt_no',
       'date',
+      'exported_at',
       'issuer',
       'recipient',
       'paid_line',
@@ -58,6 +59,7 @@ describe('build_receipt_view: content in display order', () => {
     expect(build_receipt_view(receipt())).toEqual({
       receipt_no: 'REF-20261016-154212',
       date: '16 October 2026',
+      exported_at: 'When downloaded',
       issuer: 'Juan Dela Cruz',
       recipient: 'Acme Trading',
       paid_line: '₱1,500.00 paid on 16 October 2026',
@@ -348,5 +350,17 @@ describe('build_receipt_view: the amount as a sentence', () => {
 
   it('is built from the parts of the date, correct a day behind UTC', () => {
     expect(build_receipt_view(receipt({ receipt_date: '2026-01-05' })).paid_line).toMatch(/ paid on 5 January 2026$/)
+  })
+})
+
+describe('build_receipt_view: the export time', () => {
+  it('is a placeholder until a file is made, and never the draft\'s receipt date', () => {
+    expect(build_receipt_view(receipt()).exported_at).toBe(pending_export)
+  })
+
+  it('prints the moment it is given, not the receipt date', () => {
+    const view = build_receipt_view(receipt({ receipt_date: '2026-10-16' }), new Date(2026, 11, 7, 15, 42))
+    expect(view.date).toBe('16 October 2026')
+    expect(view.exported_at).toBe('7 December 2026, 3:42 PM')
   })
 })
