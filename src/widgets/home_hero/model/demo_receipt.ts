@@ -30,4 +30,4 @@ const demo_input: ReceiptInput = {
   notes: '',
 }
 
-export const demo_receipt = build_receipt_view(demo_input, new Date(2026, 9, 27, 10, 45))
+export const demo_receipt = build_receipt_view(demo_input)

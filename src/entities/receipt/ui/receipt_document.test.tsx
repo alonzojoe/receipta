@@ -219,7 +219,6 @@ describe('ReceiptDocument: the top of the page', () => {
     expect(rows).toEqual([
       ['Receipt number', 'REF-20261016-154212'],
       ['Date', '16 October 2026'],
-      ['Exported', 'When downloaded'],
     ])
   })
 

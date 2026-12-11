@@ -1,4 +1,4 @@
-import { is_real_date, today_local } from './receipt_date'
+import { is_real_date } from './receipt_date'
 
 const months = [
   'January',
@@ -27,15 +27,4 @@ export function long_date(value: string) {
   if (!is_real_date(value)) return value
   const [year, month, day] = value.split('-')
   return `${Number(day)} ${months[Number(month) - 1]} ${Number(year)}`
-}
-
-/**
- * `7 December 2026, 3:42 PM` on the device's local clock: the moment a file is made. It is
- * built from the `Date` the export takes, never from the draft, so a receipt restored from
- * localStorage days later still prints when it was actually exported.
- */
-export function export_time(now: Date) {
-  // Built per call, not at module load: a formatter fixes its time zone when it is made.
-  const clock = new Intl.DateTimeFormat('en-PH', { hour: 'numeric', minute: '2-digit' })
-  return `${long_date(today_local(now))}, ${clock.format(now)}`
 }
