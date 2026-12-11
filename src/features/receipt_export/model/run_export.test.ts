@@ -131,20 +131,6 @@ describe('the image export', () => {
   })
 })
 
-describe('the export time (stamped at click, never from the draft)', () => {
-  it.each(['png', 'pdf'] as const)('%s: prints the moment of export and names the file with the same moment', async (kind) => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date(2026, 11, 7, 15, 42, 9))
-    const env = make_env()
-    // The view a restored draft produces: no export time yet.
-    const outcome = await run_export(kind, make_view(), make_ports(), env)
-    const rendered = vi.mocked(env.mount).mock.calls.map(([element]) => (element.props as { view: { exported_at: string } }).view)
-    expect(rendered.length).toBeGreaterThan(0)
-    for (const printed of rendered) expect(printed.exported_at).toBe('7 December 2026, 3:42 PM')
-    expect(outcome.filename).toMatch(/_12072026154209\.(png|pdf)$/)
-  })
-})
-
 describe('the PDF export', () => {
   it('hands assemble_pdf one image per page, in order, titled Receipt <no>, and saves <recipient>_receipt_<stamp>.pdf', async () => {
     const ports = make_ports()

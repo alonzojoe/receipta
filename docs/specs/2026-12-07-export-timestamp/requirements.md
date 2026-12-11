@@ -1,5 +1,9 @@
 # Stamp the receipt with the moment it is exported
 
+> **Reverted 2026-12-11.** The author removed the Exported line; see
+> `docs/specs/2026-12-11-receipt-date-fixes/requirements.md`. The filename still carries the
+> moment of export, which predates this spec.
+
 ## Goal
 
 The author:

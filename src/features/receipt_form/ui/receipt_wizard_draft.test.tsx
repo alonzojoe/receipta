@@ -268,3 +268,56 @@ describe('Clear draft', () => {
     },
   )
 })
+
+describe('the Receipt number follows the Receipt date', () => {
+  const date_field = () => screen.getByLabelText(/Receipt date/)
+  const set_date = async (value: string) => {
+    await act(async () => { fireEvent.change(date_field(), { target: { value } }) })
+  }
+  const stored_number = async () => {
+    await advance(500)
+    return read_stored_draft()?.values.receipt_no
+  }
+
+  it('takes the new date and the time of the change', async () => {
+    seed_draft(3, make_valid_values({ receipt_no: 'REF-20261015-104530', receipt_date: '2026-10-15' }))
+    render_timed()
+    vi.setSystemTime(new Date(2026, 9, 15, 15, 42, 9))
+    await set_date('2026-10-03')
+    expect(await stored_number()).toBe('REF-20261003-154209')
+  })
+
+  it('stays put while the date is empty', async () => {
+    seed_draft(3, make_valid_values({ receipt_no: 'REF-20261015-104530', receipt_date: '2026-10-15' }))
+    render_timed()
+    await set_date('')
+    expect(await stored_number()).toBe('REF-20261015-104530')
+  })
+})
+
+describe('a reopened draft', () => {
+  const draft_number_after_edit = async () => {
+    // Any edit triggers the autosave, which stores what the form holds.
+    await type(issuer(), 'x')
+    await advance(500)
+    return read_stored_draft()?.values.receipt_no
+  }
+
+  it('gets a number that names its Receipt date when the two disagree', async () => {
+    seed_draft(1, make_valid_values({ receipt_no: 'REF-20261015-104530', receipt_date: '2026-10-03' }))
+    render_timed()
+    expect(await draft_number_after_edit()).toBe('REF-20261003-120000')
+  })
+
+  it('saves the corrected number without an edit, so a reload shows the same one', async () => {
+    seed_draft(1, make_valid_values({ receipt_no: 'REF-20261015-104530', receipt_date: '2026-10-03' }))
+    render_timed()
+    expect(read_stored_draft()?.values.receipt_no).toBe('REF-20261003-120000')
+  })
+
+  it('keeps its number when it already names its Receipt date', async () => {
+    seed_draft(1, make_valid_values({ receipt_no: 'REF-20261003-104530', receipt_date: '2026-10-03' }))
+    render_timed()
+    expect(await draft_number_after_edit()).toBe('REF-20261003-104530')
+  })
+})

@@ -1,7 +1,9 @@
 import { useForm } from '@tanstack/react-form'
 import { useState } from 'react'
 
-import { read_draft } from './draft_storage'
+import { number_following_date } from '@/entities/receipt'
+
+import { read_draft, write_draft } from './draft_storage'
 import { make_default_values, type ReceiptFormValues } from './receipt_form_values'
 import { clamp_step, type StepNumber } from './step_rules'
 
@@ -20,7 +22,16 @@ export type InitialReceipt = {
 export function load_initial_receipt(now: Date): InitialReceipt {
   const saved = read_draft()
   if (saved.status === 'ok') {
-    const { values, step } = saved.draft
+    const { step } = saved.draft
+    let { values } = saved.draft
+    // A draft saved before the number followed the date can disagree with it. The fix is
+    // written back at once: the autosave writes nothing on mount, and without this every
+    // reload would give the receipt a new number until something else was edited.
+    const receipt_no = number_following_date(values.receipt_no, values.receipt_date, now)
+    if (receipt_no !== values.receipt_no) {
+      values = { ...values, receipt_no }
+      write_draft({ ...saved.draft, values })
+    }
     return { values, step: clamp_step(step, values, now), unreadable: false }
   }
   return {
