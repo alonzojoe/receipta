@@ -1,11 +1,10 @@
 import {
   cash_method,
-  is_real_date,
   normalise_notes,
   notes_max_length,
   notes_max_lines,
   other_method,
-  receipt_number_for,
+  number_following_date,
   today_local,
 } from '@/entities/receipt'
 import { AppInput } from '@/shared/ui/app_input'
@@ -80,10 +79,9 @@ export function PaymentStep({ form }: PaymentStepProps) {
         name="receipt_date"
         validators={step_validators('payment', 'receipt_date')}
         listeners={{
-          // The Receipt number's date part is always the Receipt date (GLOSSARY.md). An empty
-          // or half-typed date leaves the number alone.
+          // The Receipt number's date part is always the Receipt date (GLOSSARY.md).
           onChange: ({ value }) => {
-            if (is_real_date(value)) form.setFieldValue('receipt_no', receipt_number_for(value, new Date()))
+            form.setFieldValue('receipt_no', number_following_date(form.getFieldValue('receipt_no'), value, new Date()))
           },
         }}
       >
@@ -96,8 +94,8 @@ export function PaymentStep({ form }: PaymentStepProps) {
                 max={today_local(new Date())}
                 // iOS Safari and Chrome on Android give the native date control its own minimum
                 // width, which overflows a narrow column; dropping the native appearance makes it
-                // obey `w-full`. WebKit centres the value; preflight makes
-                // its inner value inherit, so `text-left` aligns it with the other fields.
+                // obey `w-full`. WebKit centres the value; preflight makes its inner value
+                // inherit, so `text-left` aligns it with the other fields.
                 className="appearance-none text-left"
               />
             )}

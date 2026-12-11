@@ -1,5 +1,5 @@
 import { pad } from './pad'
-import { today_local } from './receipt_date'
+import { is_real_date, today_local } from './receipt_date'
 
 /** `YYYY-MM-DD` -> `YYYYMMDD`. */
 function date_digits(date: string) {
@@ -24,9 +24,15 @@ export function make_receipt_number(now: Date) {
   return receipt_number_for(today_local(now), now)
 }
 
-/** True when the number's date part is `date`. */
-export function names_date(receipt_no: string, date: string) {
-  return receipt_no.slice(4, 12) === date_digits(date)
-}
+/** What a stored Receipt number must look like; group 1 is its date part. */
+export const receipt_number_pattern = /^REF-(\d{8})-\d{6}$/
 
-export const receipt_number_pattern = /^REF-\d{8}-\d{6}$/
+/**
+ * The Receipt number for `date`: kept when it already names that date, otherwise rebuilt
+ * from the date and `now`. An empty or half-typed date leaves it alone.
+ */
+export function number_following_date(receipt_no: string, date: string, now: Date) {
+  if (!is_real_date(date)) return receipt_no
+  if (receipt_number_pattern.exec(receipt_no)?.[1] === date_digits(date)) return receipt_no
+  return receipt_number_for(date, now)
+}

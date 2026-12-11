@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { set_timezone } from '@/test/timezone'
 
-import { make_receipt_number, names_date, receipt_number_for, receipt_number_pattern } from './receipt_number'
+import { make_receipt_number, number_following_date, receipt_number_for, receipt_number_pattern } from './receipt_number'
 
 describe('make_receipt_number', () => {
   it('zero-pads a single-digit month and day just after midnight', () => {
@@ -49,9 +49,19 @@ describe('receipt_number_for', () => {
   })
 })
 
-describe('names_date', () => {
-  it('is true only when the number\'s date part is the Receipt date', () => {
-    expect(names_date('REF-20261203-154209', '2026-12-03')).toBe(true)
-    expect(names_date('REF-20261211-104530', '2026-12-03')).toBe(false)
+describe('number_following_date', () => {
+  const now = new Date(2026, 11, 11, 15, 42, 9)
+
+  it('rebuilds a number that names another day from the date and the moment', () => {
+    expect(number_following_date('REF-20261211-104530', '2026-12-03', now)).toBe('REF-20261203-154209')
+  })
+
+  it('keeps a number that already names the date', () => {
+    expect(number_following_date('REF-20261203-104530', '2026-12-03', now)).toBe('REF-20261203-104530')
+  })
+
+  it('leaves the number alone for an empty or impossible date', () => {
+    expect(number_following_date('REF-20261211-104530', '', now)).toBe('REF-20261211-104530')
+    expect(number_following_date('REF-20261211-104530', '2026-02-30', now)).toBe('REF-20261211-104530')
   })
 })

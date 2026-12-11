@@ -309,6 +309,12 @@ describe('a reopened draft', () => {
     expect(await draft_number_after_edit()).toBe('REF-20261003-120000')
   })
 
+  it('saves the corrected number without an edit, so a reload shows the same one', async () => {
+    seed_draft(1, make_valid_values({ receipt_no: 'REF-20261015-104530', receipt_date: '2026-10-03' }))
+    render_timed()
+    expect(read_stored_draft()?.values.receipt_no).toBe('REF-20261003-120000')
+  })
+
   it('keeps its number when it already names its Receipt date', async () => {
     seed_draft(1, make_valid_values({ receipt_no: 'REF-20261003-104530', receipt_date: '2026-10-03' }))
     render_timed()
