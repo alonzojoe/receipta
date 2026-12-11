@@ -294,3 +294,24 @@ describe('the Receipt number follows the Receipt date', () => {
     expect(await stored_number()).toBe('REF-20261015-104530')
   })
 })
+
+describe('a reopened draft', () => {
+  const draft_number_after_edit = async () => {
+    // Any edit triggers the autosave, which stores what the form holds.
+    await type(issuer(), 'x')
+    await advance(500)
+    return read_stored_draft()?.values.receipt_no
+  }
+
+  it('gets a number that names its Receipt date when the two disagree', async () => {
+    seed_draft(1, make_valid_values({ receipt_no: 'REF-20261015-104530', receipt_date: '2026-10-03' }))
+    render_timed()
+    expect(await draft_number_after_edit()).toBe('REF-20261003-120000')
+  })
+
+  it('keeps its number when it already names its Receipt date', async () => {
+    seed_draft(1, make_valid_values({ receipt_no: 'REF-20261003-104530', receipt_date: '2026-10-03' }))
+    render_timed()
+    expect(await draft_number_after_edit()).toBe('REF-20261003-104530')
+  })
+})
