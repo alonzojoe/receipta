@@ -1,9 +1,11 @@
 import {
   cash_method,
+  is_real_date,
   normalise_notes,
   notes_max_length,
   notes_max_lines,
   other_method,
+  receipt_number_for,
   today_local,
 } from '@/entities/receipt'
 import { AppInput } from '@/shared/ui/app_input'
@@ -74,7 +76,17 @@ export function PaymentStep({ form }: PaymentStepProps) {
         )}
       </form.Subscribe>
 
-      <form.Field name="receipt_date" validators={step_validators('payment', 'receipt_date')}>
+      <form.Field
+        name="receipt_date"
+        validators={step_validators('payment', 'receipt_date')}
+        listeners={{
+          // The Receipt number's date part is always the Receipt date (GLOSSARY.md). An empty
+          // or half-typed date leaves the number alone.
+          onChange: ({ value }) => {
+            if (is_real_date(value)) form.setFieldValue('receipt_no', receipt_number_for(value, new Date()))
+          },
+        }}
+      >
         {(field) => (
           <FormField field={field} label="Receipt date" requirement="required">
             {(control) => <AppInput {...control} type="date" max={today_local(new Date())} />}

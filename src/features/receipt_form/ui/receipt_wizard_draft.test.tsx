@@ -268,3 +268,29 @@ describe('Clear draft', () => {
     },
   )
 })
+
+describe('the Receipt number follows the Receipt date', () => {
+  const date_field = () => screen.getByLabelText(/Receipt date/)
+  const set_date = async (value: string) => {
+    await act(async () => { fireEvent.change(date_field(), { target: { value } }) })
+  }
+  const stored_number = async () => {
+    await advance(500)
+    return read_stored_draft()?.values.receipt_no
+  }
+
+  it('takes the new date and the time of the change', async () => {
+    seed_draft(3, make_valid_values({ receipt_no: 'REF-20261015-104530', receipt_date: '2026-10-15' }))
+    render_timed()
+    vi.setSystemTime(new Date(2026, 9, 15, 15, 42, 9))
+    await set_date('2026-10-03')
+    expect(await stored_number()).toBe('REF-20261003-154209')
+  })
+
+  it('stays put while the date is empty', async () => {
+    seed_draft(3, make_valid_values({ receipt_no: 'REF-20261015-104530', receipt_date: '2026-10-15' }))
+    render_timed()
+    await set_date('')
+    expect(await stored_number()).toBe('REF-20261015-104530')
+  })
+})
