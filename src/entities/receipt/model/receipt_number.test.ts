@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { set_timezone } from '@/test/timezone'
 
-import { make_receipt_number, receipt_number_pattern } from './receipt_number'
+import { make_receipt_number, names_date, receipt_number_for, receipt_number_pattern } from './receipt_number'
 
 describe('make_receipt_number', () => {
   it('zero-pads a single-digit month and day just after midnight', () => {
@@ -40,5 +40,18 @@ describe('make_receipt_number', () => {
     } finally {
       restore()
     }
+  })
+})
+
+describe('receipt_number_for', () => {
+  it('takes the Receipt date for its date part and the moment for its time part', () => {
+    expect(receipt_number_for('2026-12-03', new Date(2026, 11, 11, 15, 42, 9))).toBe('REF-20261203-154209')
+  })
+})
+
+describe('names_date', () => {
+  it('is true only when the number\'s date part is the Receipt date', () => {
+    expect(names_date('REF-20261203-154209', '2026-12-03')).toBe(true)
+    expect(names_date('REF-20261211-104530', '2026-12-03')).toBe(false)
   })
 })
