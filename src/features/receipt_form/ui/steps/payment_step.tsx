@@ -89,7 +89,18 @@ export function PaymentStep({ form }: PaymentStepProps) {
       >
         {(field) => (
           <FormField field={field} label="Receipt date" requirement="required">
-            {(control) => <AppInput {...control} type="date" max={today_local(new Date())} />}
+            {(control) => (
+              <AppInput
+                {...control}
+                type="date"
+                max={today_local(new Date())}
+                // iOS Safari and Chrome on Android give the native date control its own minimum
+                // width, which overflows a narrow column; dropping the native appearance makes it
+                // obey `w-full`. WebKit centres the value; preflight makes
+                // its inner value inherit, so `text-left` aligns it with the other fields.
+                className="appearance-none text-left"
+              />
+            )}
           </FormField>
         )}
       </form.Field>
